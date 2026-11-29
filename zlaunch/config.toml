@@ -2,6 +2,7 @@ theme = "tokyo-night"
 enable_backdrop = true
 hyprland_auto_blur = true
 enable_transparency = true
+layer_shell_layer = "overlay"
 
 [[search_providers]]
 name = "Google"
