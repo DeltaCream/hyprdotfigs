@@ -1,0 +1,5 @@
+- [x] Resolve the oversized icons problem
+  - complicated but somewhat resolved, see https://claude.ai/chat/8413438d-494b-431d-ac3d-c83ce2bd2f95
+- [x] Add blur + transparency
+  - For transparency, put some alpha in the colors for buttons' background-color
+  - For blur (outside the buttons), put a color with alpha for background-color, don't use transparent
