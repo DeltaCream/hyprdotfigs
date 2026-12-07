@@ -1073,3 +1073,22 @@ sudo cp target/release/zlaunch /usr/local/bin
 
 # (Optional) Remove the build directory
 rm -rf /tmp/zlaunch
+
+# Wallust
+git clone https://github.com/prime-run/wallrust.git
+cd wallrust
+make install
+
+# Mandatory building order when compiling Hyprland from scratch
+paru -S lua \
+hyprland-protocols \
+hyprwayland-scanner \
+hyprutils \
+hyprgraphics \
+hyprlang \
+hyprcursor \
+aquamarine \
+xdg-desktop-portal-hyprland \
+hyprwire \
+hyprtoolkit \
+hyprland
