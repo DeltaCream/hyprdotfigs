@@ -1,3 +1,4 @@
+local snippets = require("snippets")
 -- This is an example Hyprland Lua config file.
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/Configuring/Start/
@@ -94,7 +95,9 @@ end)
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
 hl.env("XCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Oxygen_Blue")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_THEME", "Oxygen_Blue")
 -- Nvidia related environment variables
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
@@ -106,6 +109,7 @@ hl.env("NVD_BACKEND", "direct")
 -- Toolkit Backend Environment Variables
 hl.env("GDK_BACKEND", "wayland,x11,*")       -- GTK: use Wayland if available, else X11, else anything
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")     -- Qt: use Wayland if available, else X11
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 -- XDG Specifications
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
@@ -303,6 +307,8 @@ hl.gesture({
     action = "workspace"
 })
 
+hl.gesture({ fingers = 3, direction = "up", mods = "SUPER", scale = 1.5, action = "fullscreen" })
+
 -- Example per-device config
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({
@@ -334,7 +340,7 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(terminal .. " -e cava"))     
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(terminal .. " -e " .. matrix))        -- Matrix
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 closeWindowBind:set_enabled(true)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(mainMod .. " + SHIFT + ALT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd(terminal .. " -e yazi"))
 
@@ -342,6 +348,49 @@ hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd(terminal .. " -e yazi"))
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd(terminal .. " -e weathr"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
+hl.bind(mainMod .. " + TAB", snippets.cycle_layout())
+
+hl.bind("SUPER+P", hl.dsp.submap("ws_tens"), { description = "Workspace picker (01-99)" })
+
+hl.define_submap("ws_tens", function()
+    for tens = 0, 9 do
+        hl.bind(tostring(tens), hl.dsp.submap("ws_units_" .. tens))
+    end
+
+    local letters = "abcdefghijklmnopqrstuvwxyz"
+    for i = 1, #letters do
+        hl.bind(letters:sub(i, i), hl.dsp.submap("reset"))
+    end
+    hl.bind("escape", hl.dsp.submap("reset"))
+end)
+
+for tens = 0, 9 do
+    hl.define_submap("ws_units_" .. tens, "reset", function()
+        for units = 0, 9 do
+            local target = tens * 10 + units
+            if target > 0 then
+                hl.bind(tostring(units), hl.dsp.focus({ workspace = target }))
+            end
+        end
+        hl.bind("escape", hl.dsp.submap("reset"))
+        hl.bind("catchall", hl.dsp.submap("reset"))
+    end)
+end
+
+-- [Layout Binds]
+hl.bind("SUPER + A", snippets.layout_bind({
+    scrolling = hl.dsp.layout("swapcol l"),  -- Scrolling: swap column with left one
+    dwindle   = hl.dsp.layout("swapsplit"),  -- Dwindle: swap window split
+    monocle   = hl.dsp.layout("cycleprev"),  -- Monocle and master: cycle prev window
+    master    = hl.dsp.layout("cycleprev"),
+}))
+
+hl.bind("SUPER + D", snippets.layout_bind({
+    scrolling = hl.dsp.layout("swapcol r"),   -- Scrolling: swap column with right one
+    dwindle   = hl.dsp.layout("togglesplit"), -- Dwindle: toggle window split
+    monocle   = hl.dsp.layout("cyclenext"),   -- Monocle and master: cycle next window
+    master    = hl.dsp.layout("cyclenext"),
+}))
 
 -- [Text Editor]
 hl.bind(mainMod .. " + ALT + SHIFT + Z", hl.dsp.exec_cmd(textEditor))
@@ -355,9 +404,9 @@ hl.bind(mainMod .. " + period", hl.dsp.exec_cmd(menu .. " --sub-menu emoji")) --
 hl.bind("ALT + Z", hl.dsp.exec_cmd("zlaunch toggle"))
 
 -- [Rofi]
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))       -- custom for rofi-wayland
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("rofi -show window"))     -- custom for rofi-wayland
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("rofi-theme-selector"))
+-- hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))       -- custom for rofi-wayland
+-- hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("rofi -show window"))     -- custom for rofi-wayland
+-- hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("rofi-theme-selector"))
 -- hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("rofi -show filebrowser"))
 
 -- [Discord]
@@ -406,7 +455,7 @@ hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd('wlogout -b 6 -c 0 -r 0 -m 0'))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))           -- [Secondary] Menu
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())          -- dwindle
+-- hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())          -- dwindle
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
@@ -454,6 +503,8 @@ hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_S
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
 -- hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true }) -- original controls for brightnessctl
 -- hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true }) -- original controls for brightnessctl
+hl.bind(mainMod .. " + XF86AudioRaiseVolume", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
+hl.bind(mainMod .. " + XF86AudioLowerVolume", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
 
@@ -464,8 +515,8 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 -- Game Mode
-hl.bind("WIN + F1", hl.dsp.exec_cmd("~/.config/hypr/gamemode.sh"))
-
+-- hl.bind("WIN + F1", hl.dsp.exec_cmd("~/.config/hypr/gamemode.sh"))
+hl.bind("WIN + F1", snippets.toggle_game_mode())
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
